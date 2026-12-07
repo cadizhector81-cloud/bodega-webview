@@ -3,7 +3,7 @@ name: Compilar APK Bodega WebView
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "principal" ]
 
 jobs:
   build:
@@ -17,6 +17,21 @@ jobs:
           sudo apt-get update -y
           sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
           pip install --upgrade --break-system-packages buildozer cython==0.29.36 setuptools wheel
+
+      - name: Configurar buildozer.spec y licencias SDK
+        run: |
+          sed -i 's/^#\?\s*android.api\s*=.*/android.api = 33/' buildozer.spec
+          sed -i 's/^#\?\s*android.minapi\s*=.*/android.minapi = 21/' buildozer.spec
+          sed -i 's/^#\?\s*android.build_tools_version\s*=.*/android.build_tools_version = 33.0.2/' buildozer.spec
+          sed -i 's/^#\?\s*android.accept_sdk_license\s*=.*/android.accept_sdk_license = True/' buildozer.spec
+          mkdir -p "$HOME/.buildozer/android/platform/android-sdk"
+          yes | buildozer android debug || true
+
+      - name: Instalar build-tools 33.0.2 y plataforma Android 33
+        run: |
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          SDKMANAGER=$(find "$SDK_DIR" -name "sdkmanager" -type f 2>/dev/null | head -n 1)
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-33" "build-tools;33.0.2" "platform-tools"
 
       - name: Compilar APK debug
         run: buildozer android debug
