@@ -22,19 +22,10 @@ jobs:
         run: |
           sed -i 's/^#\?\s*android.api\s*=.*/android.api = 33/' buildozer.spec
           sed -i 's/^#\?\s*android.minapi\s*=.*/android.minapi = 21/' buildozer.spec
-          sed -i 's/^#\?\s*android.build_tools_version\s*=.*/android.build_tools_version = 33.0.2/' buildozer.spec
           sed -i 's/^#\?\s*android.accept_sdk_license\s*=.*/android.accept_sdk_license = True/' buildozer.spec
-          mkdir -p "$HOME/.buildozer/android/platform/android-sdk"
-          yes | buildozer android debug || true
-
-      - name: Instalar build-tools 33.0.2 y plataforma Android 33
-        run: |
-          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
-          SDKMANAGER=$(find "$SDK_DIR" -name "sdkmanager" -type f 2>/dev/null | head -n 1)
-          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-33" "build-tools;33.0.2" "platform-tools"
 
       - name: Compilar APK debug
-        run: buildozer android debug
+        run: yes | buildozer android debug
 
       - name: Subir APK como artefacto descargable
         uses: actions/upload-artifact@v4
